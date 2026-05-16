@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fraud Detector</string>
+    <string name="channel_screening_name">Call screening</string>
+    <string name="channel_analysis_name">Active call analysis</string>
+    <string name="notif_analysis_title">Analyzing call</string>
+    <string name="notif_analysis_text">Listening for fraud signals on-device</string>
+</resources>

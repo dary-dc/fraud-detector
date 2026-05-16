@@ -1,0 +1,75 @@
+# Convenience targets for the build / test image.
+#
+# Usage:
+#   docker compose run --rm build               # ./gradlew assembleDebug
+#   docker compose run --rm test                # ./gradlew testDebugUnitTest
+#   docker compose run --rm lint                # ./gradlew lintDebug
+#   docker compose run --rm shell               # interactive bash
+#
+# Gradle caches persist in the named volume `gradle-cache`, so subsequent runs
+# are fast. Build outputs land in ./app/build on the host.
+
+x-builder: &builder
+  build:
+    context: .
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  image: fraud-detector-builder:latest
+  user: "${UID:-1000}:${GID:-1000}"
+  # Map container UID 1000 directly onto host UID 1000 under rootless podman so
+  # the container can write into the host-owned bind mount. Docker on Linux
+  # already does this implicitly; the option is a no-op there.
+  userns_mode: "keep-id"
+  volumes:
+    # `:Z` relabels the bind mount for SELinux (Fedora/RHEL). It is a no-op on
+    # hosts without SELinux, so it is safe to leave on by default.
+    - .:/workspace:Z
+    - gradle-cache:/home/builder/.gradle
+  environment:
+    GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2g"
+
+services:
+  build:
+    <<: *builder
+    command: ["assembleDebug"]
+
+  test:
+    <<: *builder
+    command: ["testDebugUnitTest"]
+
+  lint:
+    <<: *builder
+    command: ["lintDebug"]
+
+  shell:
+    <<: *builder
+    entrypoint: ["/bin/bash"]
+    command: []
+    stdin_open: true
+    tty: true
+
+  # Sketch of an emulator service. Requires:
+  #   - /dev/kvm exposed to the container (Linux host with KVM)
+  #   - x86_64 system image (~1 GB) downloaded inside the image
+  #   - Substantial RAM (4+ GB) and CPU
+  # Live call screening cannot be tested even here — the emulator can fake
+  # incoming calls via `adb emu gsm call <number>` but the screening pipeline
+  # only fires on a real device that has been granted the screener role.
+  # Kept as a profile so it doesn't run unless explicitly requested.
+  emulator:
+    profiles: ["emulator"]
+    image: budtmo/docker-android:emulator_11.0
+    privileged: true
+    devices:
+      - /dev/kvm
+    ports:
+      - "6080:6080"   # noVNC
+      - "5554:5554"   # adb console
+      - "5555:5555"   # adb
+    environment:
+      EMULATOR_DEVICE: "Samsung Galaxy S10"
+      WEB_VNC: "true"
+
+volumes:
+  gradle-cache:

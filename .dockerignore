@@ -1,0 +1,11 @@
+.git
+.gradle
+.env
+**/build
+**/.idea
+**/*.iml
+**/local.properties
+*.apk
+*.aab
+node_modules
+.DS_Store

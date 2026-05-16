@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.keystore
+!debug.keystore
+/app/build
+/app/release
+**/release/
+*.apk
+*.aab
+*.log
+
+# Host-specific container UID/GID for podman/docker compose; each contributor
+# generates their own via `printf "UID=$(id -u)\nGID=$(id -g)\n" > .env`.
+.env
+
+# Kotlin compiler scratch + Claude session state.
+.kotlin/
+.claude/
